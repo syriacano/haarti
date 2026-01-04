@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Domain for sale</title>
+  <meta name="description" content="This domain is for sale. Buy now via PayPal or make an offer." />
+  <meta name="robots" content="index,follow" />
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span class="brand__text" id="brandText">Domain Portfolio</span>
+      </div>
+
+      <div class="topbar__actions">
+        <button class="btn btn--ghost" id="langToggle" type="button" aria-label="Toggle language">
+          العربية
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero card">
+      <div class="hero__left">
+        <p class="badge" id="badgeText">For Sale</p>
+        <h1 class="hero__title" id="domainTitle">example.com</h1>
+        <p class="hero__subtitle" id="heroSubtitle">
+          Buy now via PayPal for €1,200 or make an offer.
+        </p>
+
+        <div class="priceRow" id="priceRow">
+          <div class="priceRow__label" id="buyNowLabel">Buy now</div>
+          <div class="priceRow__price" id="buyNowPrice">€1,200</div>
+        </div>
+
+        <div class="ctaRow">
+          <a class="btn btn--primary" id="emailCta" href="#">
+            Make an offer
+          </a>
+          <a class="btn btn--paypal" id="paypalCta" href="check-up.html">
+            Pay €1,200 with PayPal
+          </a>
+          <a class="btn btn--secondary" id="copyCta" href="#">
+            Copy domain
+          </a>
+        </div>
+
+        <p class="fineprint" id="fineprint">
+          Secure transfer. Fast response. No intermediaries required.
+        </p>
+      </div>
+
+      <div class="hero__right">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__k" id="stat1k">Fast</div>
+            <div class="stat__v" id="stat1v">response</div>
+          </div>
+          <div class="stat">
+            <div class="stat__k" id="stat2k">Secure</div>
+            <div class="stat__v" id="stat2v">transfer</div>
+          </div>
+          <div class="stat">
+            <div class="stat__k" id="stat3k">Direct</div>
+            <div class="stat__v" id="stat3v">purchase</div>
+          </div>
+        </div>
+
+        <div class="note">
+          <h2 class="note__title" id="noteTitle">Interested?</h2>
+          <p class="note__text" id="noteText">
+            Send your best offer. Include your preferred payment method and timeline.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card formCard">
+      <h2 class="sectionTitle" id="formTitle">Send an offer</h2>
+      <p class="sectionSubtitle" id="formSubtitle">
+        Fill the form and your email client will open with a prepared message.
+      </p>
+
+      <form id="offerForm" class="form" autocomplete="on">
+        <div class="grid">
+          <label class="field">
+            <span class="field__label" id="nameLabel">Name</span>
+            <input class="input" name="name" type="text" placeholder="Your name" />
+          </label>
+
+          <label class="field">
+            <span class="field__label" id="emailLabel">Email</span>
+            <input class="input" name="email" type="email" placeholder="you@example.com" />
+          </label>
+
+          <label class="field">
+            <span class="field__label" id="offerLabel">Offer amount</span>
+            <input class="input" name="offer" type="text" inputmode="decimal" placeholder="e.g. 5000 EUR" />
+          </label>
+
+          <label class="field">
+            <span class="field__label" id="phoneLabel">Phone (optional)</span>
+            <input class="input" name="phone" type="tel" placeholder="+49 ..." />
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field__label" id="messageLabel">Message</span>
+          <textarea class="textarea" name="message" rows="5" placeholder="Tell me your timeline and preferred payment method."></textarea>
+        </label>
+
+        <div class="formActions">
+          <button class="btn btn--primary" type="submit" id="submitBtn">Send offer</button>
+          <button class="btn btn--ghost" type="button" id="resetBtn">Reset</button>
+        </div>
+
+        <p class="formError" id="formError" hidden></p>
+
+        <div class="fallback" id="fallbackBlock" hidden>
+          <p class="fallback__title" id="fallbackTitle">If your email app does not open, copy and send this message:</p>
+          <textarea class="textarea fallback__textarea" id="fallbackText" rows="8" readonly></textarea>
+          <div class="formActions">
+            <button class="btn btn--secondary" type="button" id="copyFallback">Copy message</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <span id="footerLeft">© <span id="year"></span> Syriacano</span>
+        <span class="footer__sep">•</span>
+        <a class="footer__link" id="footerEmail" href="#">syriacano@gmail.com</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

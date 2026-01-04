@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payment received</title>
+  <meta name="description" content="Thank you for your payment. We will proceed with domain transfer." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span class="brand__text" id="brandText">Domain Portfolio</span>
+      </div>
+      <div class="topbar__actions">
+        <button class="btn btn--ghost" id="langToggle" type="button" aria-label="Toggle language">العربية</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card formCard">
+      <h1 class="hero__title" id="domainTitle">example.com</h1>
+      <p class="hero__subtitle" id="thankMessage">Thank you for proceeding the payment. Once the payment is confirmed received, we will transfer the domain ownership certificate and contact you to finish the process.</p>
+      <div class="ctaRow">
+        <a class="btn btn--primary" id="backHome" href="index.html">Back to home</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <span id="footerLeft">© <span id="year"></span> Syriacano</span>
+        <span class="footer__sep">•</span>
+        <a class="footer__link" id="footerEmail" href="#">syriacano@gmail.com</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
