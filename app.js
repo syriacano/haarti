@@ -1,6 +1,7 @@
 (function () {
   const OWNER_EMAIL = "syriacano@gmail.com";
   const DEFAULT_PRICE_EUR = 1200;
+  const FORMSPREE_ENDPOINT = "https://formspree.io/f/maqnazzy";
 
   const $ = (id) => document.getElementById(id);
   const hasEl = (id) => Boolean($(id));
@@ -42,7 +43,7 @@
       interested: "Interested?",
       note: "Send your best offer. Include your preferred payment method and timeline.",
       formTitle: "Send an offer",
-      formSubtitle: "Fill the form and your email client will open with a prepared message.",
+      formSubtitle: "Fill the form and we will email you back soon.",
       name: "Name",
       email: "Email",
       offer: "Offer amount",
@@ -50,9 +51,10 @@
       message: "Message",
       openEmail: "Send offer",
       reset: "Reset",
-      formError: "Add an offer, email, or message before sending.",
-      fallbackTitle: "If your email app does not open, copy and send this message:",
-      copyFallback: "Copy message",
+      statusValidation: "Provide email or phone, and an offer or message.",
+      statusSending: "Sending...",
+      statusSuccess: "Sent. Thank you — we will contact you soon.",
+      statusError: "Failed to send. Please try again later.",
       hint: "Tip: If you prefer WhatsApp later, it can be added without changing the layout.",
       placeholders: {
         name: "Your name",
@@ -90,7 +92,7 @@
       interested: "مهتم؟",
       note: "أرسل أفضل عرض لديك، مع طريقة الدفع والمدة الزمنية.",
       formTitle: "إرسال عرض",
-      formSubtitle: "املأ النموذج وسيتم فتح تطبيق البريد مع رسالة جاهزة.",
+      formSubtitle: "املأ النموذج وسنتواصل معك عبر البريد قريباً.",
       name: "الاسم",
       email: "البريد الإلكتروني",
       offer: "قيمة العرض",
@@ -98,9 +100,10 @@
       message: "الرسالة",
       openEmail: "إرسال العرض",
       reset: "إعادة ضبط",
-      formError: "أضِف عرضاً أو بريداً إلكترونياً أو رسالة قبل الإرسال.",
-      fallbackTitle: "إذا لم يفتح تطبيق البريد، انسخ وأرسل هذه الرسالة:",
-      copyFallback: "نسخ الرسالة",
+      statusValidation: "يرجى إضافة بريد إلكتروني أو هاتف، وعرض أو رسالة على الأقل.",
+      statusSending: "جارٍ الإرسال...",
+      statusSuccess: "تم الإرسال. شكراً لك — سنتواصل معك قريباً.",
+      statusError: "تعذر الإرسال. يرجى المحاولة لاحقاً.",
       hint: "ملاحظة: يمكن إضافة واتساب لاحقاً دون تغيير التصميم.",
       placeholders: {
         name: "اسمك",
@@ -183,11 +186,7 @@
     safeSetText("messageLabel", t.message);
 
     safeSetText("submitBtn", t.openEmail);
-    safeSetText("resetBtn", t.reset);
     safeSetText("hintText", t.hint);
-    safeSetText("formError", t.formError);
-    safeSetText("fallbackTitle", t.fallbackTitle);
-    safeSetText("copyFallback", t.copyFallback);
 
     safeSetText("checkBadge", t.checkBadge);
     safeSetText("checkSubtitle", t.checkSubtitle);
@@ -244,50 +243,8 @@
     const row = $("priceRow");
     if (row) row.hidden = false;
   }
-
-  function buildEmailBody(fields, options = {}) {
-    const lines = [];
-    const domain = state.domain;
-    const t = i18n[state.lang];
-
-    lines.push(`Domain: ${domain}`);
-    if (state.buyNowPrice) lines.push(`Listed price: ${state.buyNowPrice}`);
-    if (fields.name) lines.push(`Name: ${fields.name}`);
-    if (fields.email) lines.push(`Email: ${fields.email}`);
-    if (fields.phone) lines.push(`Phone: ${fields.phone}`);
-    if (fields.offer) lines.push(`Offer: ${fields.offer}`);
-    if (options.autoAccepted) lines.push(t.autoAcceptNote);
-    lines.push("");
-    lines.push("Message:");
-    lines.push(fields.message || "");
-    lines.push("");
-    lines.push("—");
-    lines.push("Sent from the domain landing page.");
-
-    return lines.join("\n");
-  }
-
-  function makeMailtoLink(fields, options = {}) {
-    const t = i18n[state.lang];
-    let subject = t.emailSubject(state.domain);
-    if (options.autoAccepted) {
-      subject = `${t.autoAcceptPrefix} ${subject}`;
-    }
-
-    const body = buildEmailBody(fields, options);
-
-    const params = new URLSearchParams();
-    params.set("subject", subject);
-    params.set("body", body);
-
-    return `mailto:${OWNER_EMAIL}?${params.toString()}`;
-  }
-
   function updateMailtoCtas() {
-    // CTA uses a minimal default body
-    const t = i18n[state.lang];
-    const link = makeMailtoLink({ message: state.lang === "ar" ? "مرحباً، أود تقديم عرض." : "Hi, I would like to make an offer." });
-    safeSetHref("emailCta", link);
+    safeSetHref("emailCta", "#offerForm");
     safeSetHref("footerEmail", `mailto:${OWNER_EMAIL}`);
     safeSetText("footerEmail", OWNER_EMAIL);
   }
@@ -358,38 +315,12 @@
     return Number.isNaN(value) ? null : value;
   }
 
-  function showFormError(text) {
-    const el = $("formError");
+  function setFormStatus(text, variant) {
+    const el = $("formStatus");
     if (!el) return;
-    el.textContent = text;
-    el.hidden = !text;
-  }
-
-  function showFallback(subject, body) {
-    const block = $("fallbackBlock");
-    const ta = $("fallbackText");
-    if (!block || !ta) return;
-    block.hidden = false;
-    ta.value = `Subject: ${subject}\n\n${body}`;
-  }
-
-  function attachFallbackCopy() {
-    const btn = $("copyFallback");
-    const ta = $("fallbackText");
-    if (!btn || !ta) return;
-    btn.addEventListener("click", () => {
-      const text = ta.value || "";
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      } else {
-        const helper = document.createElement("textarea");
-        helper.value = text;
-        document.body.appendChild(helper);
-        helper.select();
-        try { document.execCommand("copy"); } catch (e) {}
-        document.body.removeChild(helper);
-      }
-    });
+    el.textContent = text || "";
+    el.classList.remove("formStatus--error", "formStatus--success");
+    if (variant) el.classList.add(`formStatus--${variant}`);
   }
 
   function detectPage() {
@@ -410,15 +341,6 @@
       });
     }
 
-    if (hasEl("resetBtn")) {
-      $("resetBtn").addEventListener("click", () => {
-        $("offerForm").reset();
-        showFormError("");
-        const block = $("fallbackBlock");
-        if (block) block.hidden = true;
-      });
-    }
-
     if (hasEl("offerForm")) {
       $("offerForm").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -432,29 +354,57 @@
           message: (form.elements.message.value || "").trim(),
         };
 
-        const allEmpty = !fields.offer && !fields.email && !fields.message;
-        if (allEmpty) {
-          const t = i18n[state.lang];
-          showFormError(t.formError);
+        const t = i18n[state.lang];
+        const hasContact = Boolean(fields.email || fields.phone);
+        const hasContent = Boolean(fields.offer || fields.message);
+        if (!hasContact || !hasContent) {
+          setFormStatus(t.statusValidation, "error");
           return;
         }
-
-        showFormError("");
 
         const offerAmount = parseOfferAmount(fields.offer);
         const autoAccepted = offerAmount !== null && offerAmount >= 1000;
 
-        const mailto = makeMailtoLink(fields, { autoAccepted });
-        const subject = i18n[state.lang].emailSubject(state.domain);
-        const finalSubject = autoAccepted ? `${i18n[state.lang].autoAcceptPrefix} ${subject}` : subject;
-        const body = buildEmailBody(fields, { autoAccepted });
+        const payload = {
+          domain: state.domain,
+          lang: state.lang,
+          name: fields.name,
+          email: fields.email,
+          phone: fields.phone,
+          offerRaw: fields.offer,
+          offerValue: offerAmount,
+          autoAccept: autoAccepted,
+          message: fields.message,
+        };
 
-        showFallback(finalSubject, body);
-        window.location.href = mailto;
+        const submitBtn = $("submitBtn");
+        if (submitBtn) submitBtn.disabled = true;
+        setFormStatus(t.statusSending);
+
+        fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        })
+          .then((resp) => {
+            if (resp.ok) {
+              setFormStatus(t.statusSuccess, "success");
+              form.reset();
+            } else {
+              setFormStatus(t.statusError, "error");
+            }
+          })
+          .catch(() => {
+            setFormStatus(t.statusError, "error");
+          })
+          .finally(() => {
+            if (submitBtn) submitBtn.disabled = false;
+          });
       });
     }
-
-    attachFallbackCopy();
   }
 
   function initCheckPage() {

@@ -119,18 +119,8 @@
 
         <div class="formActions">
           <button class="btn btn--primary" type="submit" id="submitBtn">Send offer</button>
-          <button class="btn btn--ghost" type="button" id="resetBtn">Reset</button>
         </div>
-
-        <p class="formError" id="formError" hidden></p>
-
-        <div class="fallback" id="fallbackBlock" hidden>
-          <p class="fallback__title" id="fallbackTitle">If your email app does not open, copy and send this message:</p>
-          <textarea class="textarea fallback__textarea" id="fallbackText" rows="8" readonly></textarea>
-          <div class="formActions">
-            <button class="btn btn--secondary" type="button" id="copyFallback">Copy message</button>
-          </div>
-        </div>
+        <p class="formStatus" id="formStatus" role="status" aria-live="polite"></p>
       </form>
     </section>
 
